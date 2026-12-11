@@ -54,6 +54,7 @@ import '../helpers/marker_message.dart';
 import '../helpers/snack_bar_builder.dart';
 import '../helpers/utf8_length_limiter.dart';
 import 'line_of_sight_map_screen.dart';
+import '../services/watch_trail_service.dart';
 import '../theme/theme_icons.dart';
 
 const String _lastCameraKey = 'map_last_camera';
@@ -596,6 +597,7 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
         final settings = context.select<AppSettingsService, AppSettings>(
           (service) => service.settings,
         );
+        final trailService = context.watch<WatchTrailService?>();
         final pathHistoryVersion = context.select<PathHistoryService, int>(
           (service) => service.version,
         );
@@ -1013,6 +1015,8 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                       PolylineLayer(polylines: _polylines),
                     if (sharedMarkerPolylines.isNotEmpty)
                       PolylineLayer(polylines: sharedMarkerPolylines),
+                    if (trailService != null && trailService.showOnMap)
+                      ..._buildTrailLayers(trailService),
                     if (showOnline)
                       ...buildNetworkMapOnlineLayers(
                         controller: _online,
@@ -2549,9 +2553,95 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
               context.l10n.map_guessedLocation,
               _overlayMutedTextColor,
             ),
+          ..._buildTrailLegend(context),
         ],
       ),
     );
+  }
+
+  List<Widget> _buildTrailLayers(WatchTrailService service) {
+    final lines = service.mapLines;
+    final followed = service.followedTrail;
+    final polylines = <Polyline>[];
+    final favourites = <Polyline>[];
+    for (final t in service.trails) {
+      final points = lines[t.key];
+      if (points == null || points.length < 2) continue;
+      final isFollowed = t.key == followed?.key;
+      (t.fav || isFollowed ? favourites : polylines).add(
+        Polyline(
+          points: points,
+          strokeWidth: isFollowed ? 6 : (t.fav ? 5 : 3.5),
+          color: t.fav ? MapPalette.trailFavourite : MapPalette.trail,
+          borderStrokeWidth: 1.5,
+          borderColor: MapPalette.markerShadow,
+        ),
+      );
+    }
+    final target = followed == null ? null : lines[followed.key];
+    return [
+      if (polylines.isNotEmpty || favourites.isNotEmpty)
+        PolylineLayer(polylines: [...polylines, ...favourites]),
+      // Backtrack leads from a trail's last point to its first.
+      if (target != null && target.isNotEmpty)
+        MarkerLayer(
+          markers: [
+            Marker(
+              point: target.first,
+              width: 30,
+              height: 30,
+              child: const Icon(
+                Icons.flag_circle,
+                color: MapPalette.trailTarget,
+                size: 30,
+              ),
+            ),
+          ],
+        ),
+    ];
+  }
+
+  List<Widget> _buildTrailLegend(BuildContext context) {
+    final service = context.read<WatchTrailService?>();
+    if (service == null || service.trails.isEmpty) return const [];
+    final l10n = context.l10n;
+    final shown = service.showOnMap;
+    return [
+      InkWell(
+        onTap: () => service.setShowOnMap(!shown),
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildLegendItem(
+                Icons.route,
+                l10n.watchTrails_mapLegend,
+                shown ? MapPalette.trail : _overlayMutedTextColor,
+              ),
+            ),
+            Tooltip(
+              message: l10n.watchTrails_showOnMap,
+              child: Icon(
+                shown ? Icons.visibility : Icons.visibility_off,
+                size: 18,
+                color: _overlayMutedTextColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (shown && service.trails.any((t) => t.fav))
+        _buildLegendItem(
+          Icons.route,
+          l10n.watchTrails_mapLegendFav,
+          MapPalette.trailFavourite,
+        ),
+      if (shown && service.followedTrail != null)
+        _buildLegendItem(
+          Icons.flag_circle,
+          l10n.watchTrails_mapLegendTarget,
+          MapPalette.trailTarget,
+        ),
+    ];
   }
 
   Widget _statRow(String label, int value, Color color) {
@@ -3935,6 +4025,19 @@ class _MapScreenState extends State<MapScreen> with WidgetsBindingObserver {
                           onChanged: (value) =>
                               service.setMapShowGuessedLocations(value),
                         ),
+                        if (sheetContext.read<WatchTrailService?>()
+                            case final trails?)
+                          SwitchListTile(
+                            title: Text(
+                              sheetContext.l10n.watchTrails_showOnMap,
+                            ),
+                            value: trails.showOnMap,
+                            dense: true,
+                            onChanged: (value) async {
+                              await trails.setShowOnMap(value);
+                              setSheetState(() {});
+                            },
+                          ),
                         SwitchListTile(
                           title: Text(
                             sheetContext.l10n.map_showDiscoveryContacts,

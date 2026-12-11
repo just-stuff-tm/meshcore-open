@@ -7750,6 +7750,9 @@ class MeshCoreConnector extends ChangeNotifier {
       case respCodeErr:
         _handleErrorFrame(frame);
         break;
+      // Watch trail replies are read by WatchTrailService from receivedFrames.
+      case respCodeWatchTrail:
+        break;
       default:
         debugPrint('Unknown frame code: $code');
     }

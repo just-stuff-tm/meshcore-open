@@ -40,4 +40,11 @@ class WatchTrailStore {
       _files.write(key, encodeWatchTrailPoints(points));
 
   Future<void> deletePoints(String key) => _files.delete(key);
+
+  static const String _showOnMapKey = 'watch_trails_show_on_map';
+
+  bool get showOnMap => PrefsManager.instance.getBool(_showOnMapKey) ?? true;
+
+  Future<void> setShowOnMap(bool value) =>
+      PrefsManager.instance.setBool(_showOnMapKey, value);
 }

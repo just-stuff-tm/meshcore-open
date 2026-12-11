@@ -16620,6 +16620,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share your position with your own devices on a private channel'**
   String get watchTrails_trackerSubtitle;
+
+  /// No description provided for @watchTrails_showOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show trails on the map'**
+  String get watchTrails_showOnMap;
+
+  /// No description provided for @watchTrails_mapLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail'**
+  String get watchTrails_mapLegend;
+
+  /// No description provided for @watchTrails_mapLegendFav.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite trail'**
+  String get watchTrails_mapLegendFav;
+
+  /// No description provided for @watchTrails_mapLegendTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack target'**
+  String get watchTrails_mapLegendTarget;
 }
 
 class _AppLocalizationsDelegate

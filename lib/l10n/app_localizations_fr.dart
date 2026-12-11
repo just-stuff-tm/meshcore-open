@@ -10069,4 +10069,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get watchTrails_trackerSubtitle =>
       'Share your position with your own devices on a private channel';
+
+  @override
+  String get watchTrails_showOnMap => 'Show trails on the map';
+
+  @override
+  String get watchTrails_mapLegend => 'Trail';
+
+  @override
+  String get watchTrails_mapLegendFav => 'Favourite trail';
+
+  @override
+  String get watchTrails_mapLegendTarget => 'Backtrack target';
 }

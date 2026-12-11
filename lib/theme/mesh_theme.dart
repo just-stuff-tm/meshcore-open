@@ -80,6 +80,9 @@ class MapPalette {
   static const cluster = Color(0xFFF97316);
   static const selected = Color(0xFF0EA5E9);
   static const sensor = Color(0xFF0F766E);
+  static const trail = Color(0xFFDB2777);
+  static const trailFavourite = Color(0xFFFACC15);
+  static const trailTarget = Color(0xFF22C55E);
   static const shared = Color(0xFF0369A1);
 
   static const panelLight = Color(0xF0FFFFFF);

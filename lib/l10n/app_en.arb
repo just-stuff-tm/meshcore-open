@@ -5811,5 +5811,9 @@
   "watchTrails_sent": "Sent to the fob as a favourite.",
   "watchTrails_followThis": "Backtrack this trail",
   "watchTrails_trackerTitle": "Private tracker",
-  "watchTrails_trackerSubtitle": "Share your position with your own devices on a private channel"
+  "watchTrails_trackerSubtitle": "Share your position with your own devices on a private channel",
+  "watchTrails_showOnMap": "Show trails on the map",
+  "watchTrails_mapLegend": "Trail",
+  "watchTrails_mapLegendFav": "Favourite trail",
+  "watchTrails_mapLegendTarget": "Backtrack target"
 }

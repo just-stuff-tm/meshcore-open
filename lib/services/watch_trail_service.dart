@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../connector/meshcore_connector.dart';
 import '../connector/meshcore_protocol.dart';
@@ -37,6 +38,9 @@ class WatchTrailService extends ChangeNotifier {
   int _syncDone = 0;
   int _syncTotal = 0;
   String? _lastError;
+  bool? _showOnMap;
+  final Map<String, List<LatLng>> _mapLines = {};
+  bool _mapLoading = false;
 
   bool get supported => _supported && _connector.isConnected;
   WatchTrailStatus? get status => _status;
@@ -45,6 +49,53 @@ class WatchTrailService extends ChangeNotifier {
   double? get syncProgress =>
       _syncing && _syncTotal > 0 ? _syncDone / _syncTotal : null;
   String? get lastError => _lastError;
+
+  /// Whether saved trails are drawn on the main map (default on).
+  bool get showOnMap => _showOnMap ??= _store.showOnMap;
+
+  Future<void> setShowOnMap(bool value) async {
+    _showOnMap = value;
+    notifyListeners();
+    await _store.setShowOnMap(value);
+  }
+
+  /// Saved trails as map lines, keyed by trail key. Loads lazily and
+  /// notifies when the points are in.
+  Map<String, List<LatLng>> get mapLines {
+    if (!_mapLoading && trails.any((t) => !_mapLines.containsKey(t.key))) {
+      unawaited(_loadMapLines());
+    }
+    return _mapLines;
+  }
+
+  Future<void> _loadMapLines() async {
+    _mapLoading = true;
+    try {
+      for (final t in trails) {
+        if (_mapLines.containsKey(t.key)) continue;
+        final points = await _store.loadPoints(t.key);
+        _mapLines[t.key] = [
+          for (final p in points) LatLng(p.latitude, p.longitude),
+        ];
+      }
+    } on Object catch (error) {
+      appLogger.warn('Trail map load failed: $error', tag: 'Trails');
+    } finally {
+      _mapLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// The saved trail the connected fob is backtracking along, if any.
+  SavedWatchTrail? get followedTrail {
+    final id = _status?.followId ?? 0;
+    if (id == 0) return null;
+    for (final t in trails) {
+      final meta = onFob(t);
+      if (meta != null && meta.id == id) return t;
+    }
+    return null;
+  }
 
   List<SavedWatchTrail> get trails {
     final list = _trails ??= _store.loadIndex();
@@ -216,6 +267,7 @@ class WatchTrailService extends ChangeNotifier {
       ..distanceM = watchTrailDistanceM(points)
       ..fav = meta.pinned || (existing?.fav ?? false);
     await _store.savePoints(key, points);
+    _mapLines.remove(key);
     if (existing == null) list.add(trail);
     await _store.saveIndex(list);
   }
@@ -242,6 +294,7 @@ class WatchTrailService extends ChangeNotifier {
   Future<void> deleteLocal(SavedWatchTrail trail) async {
     final list = _trails ??= _store.loadIndex();
     list.removeWhere((t) => t.key == trail.key);
+    _mapLines.remove(trail.key);
     await _store.deletePoints(trail.key);
     await _store.saveIndex(list);
     notifyListeners();

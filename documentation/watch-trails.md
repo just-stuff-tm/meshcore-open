@@ -13,6 +13,10 @@ Companion radios with a GPS and the watch trail firmware feature (for example th
   - **Send to fob:** uploads the trail as a favourite. *Follow the route forward* reverses it so backtrack leads from the first point to the last; *Return along it* sends it as recorded so backtrack leads back to the start.
   - **Backtrack this trail:** selects the trail on the radio for backtrack.
 
+## On the main map
+
+Saved trails are drawn on the node map (pink; favourites in yellow and thicker). When the fob is backtracking along a saved trail, that trail is drawn thickest and a green flag marks where backtrack leads (the trail's first point). The map legend lists the trail entries; tap the **Trail** row, or use **Show trails on the map** in the map filter sheet, to hide or show them (on by default).
+
 Nothing here transmits over LoRa. All commands go over the companion connection (BLE, USB or TCP).
 
 ## Radio limits (T-Impulse Plus build)

@@ -44,7 +44,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "cs": [
@@ -92,7 +96,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "de": [
@@ -140,7 +148,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "es": [
@@ -188,7 +200,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "fr": [
@@ -236,7 +252,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "hu": [
@@ -284,7 +304,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "it": [
@@ -332,7 +356,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "ja": [
@@ -380,7 +408,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "ko": [
@@ -428,7 +460,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "nl": [
@@ -476,7 +512,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "pl": [
@@ -524,7 +564,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "pt": [
@@ -572,7 +616,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "pt_PT": [
@@ -620,7 +668,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "ru": [
@@ -668,7 +720,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "sk": [
@@ -716,7 +772,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "sl": [
@@ -764,7 +824,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "sv": [
@@ -812,7 +876,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "uk": [
@@ -860,7 +928,11 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ],
 
   "zh": [
@@ -908,6 +980,10 @@
     "watchTrails_sent",
     "watchTrails_followThis",
     "watchTrails_trackerTitle",
-    "watchTrails_trackerSubtitle"
+    "watchTrails_trackerSubtitle",
+    "watchTrails_showOnMap",
+    "watchTrails_mapLegend",
+    "watchTrails_mapLegendFav",
+    "watchTrails_mapLegendTarget"
   ]
 }
