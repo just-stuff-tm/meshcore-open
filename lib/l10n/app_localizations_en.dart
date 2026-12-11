@@ -9934,4 +9934,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get watchTrails_mapLegendTarget => 'Backtrack target';
+
+  @override
+  String get watchTrails_startNew => 'Start new trail';
+
+  @override
+  String get watchTrails_continue => 'Continue recording';
+
+  @override
+  String get watchTrails_continued =>
+      'The fob keeps recording into this trail.';
+
+  @override
+  String get watchTrails_clock12h => '12-hour clock on the fob';
+
+  @override
+  String get watchTrails_clock12hSubtitle => 'Off shows 24-hour time';
+
+  @override
+  String get watchTrails_fobOnly => 'Only on the fob';
+
+  @override
+  String watchTrails_fobOnlyEntry(int id, int count) {
+    return 'Trail #$id: $count points, not saved in the app';
+  }
+
+  @override
+  String get watchTrails_deleteMenu => 'Delete…';
+
+  @override
+  String get watchTrails_deleteFromBoth => 'Delete from app and fob';
+
+  @override
+  String watchTrails_deleteConfirmWhere(String where, String name) {
+    return '$where: \"$name\"? This cannot be undone.';
+  }
+
+  @override
+  String get watchTrails_shortName => 'Short name on the fob';
+
+  @override
+  String get watchTrails_shortNameHelper =>
+      'Up to 10 plain letters, numbers or symbols';
+
+  @override
+  String get watchTrails_renameFobFailed =>
+      'Renamed in the app, but the fob did not take the short name.';
 }

@@ -16644,6 +16644,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backtrack target'**
   String get watchTrails_mapLegendTarget;
+
+  /// No description provided for @watchTrails_startNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Start new trail'**
+  String get watchTrails_startNew;
+
+  /// No description provided for @watchTrails_continue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue recording'**
+  String get watchTrails_continue;
+
+  /// No description provided for @watchTrails_continued.
+  ///
+  /// In en, this message translates to:
+  /// **'The fob keeps recording into this trail.'**
+  String get watchTrails_continued;
+
+  /// No description provided for @watchTrails_clock12h.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour clock on the fob'**
+  String get watchTrails_clock12h;
+
+  /// No description provided for @watchTrails_clock12hSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off shows 24-hour time'**
+  String get watchTrails_clock12hSubtitle;
+
+  /// No description provided for @watchTrails_fobOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on the fob'**
+  String get watchTrails_fobOnly;
+
+  /// No description provided for @watchTrails_fobOnlyEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail #{id}: {count} points, not saved in the app'**
+  String watchTrails_fobOnlyEntry(int id, int count);
+
+  /// No description provided for @watchTrails_deleteMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get watchTrails_deleteMenu;
+
+  /// No description provided for @watchTrails_deleteFromBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from app and fob'**
+  String get watchTrails_deleteFromBoth;
+
+  /// No description provided for @watchTrails_deleteConfirmWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'{where}: \"{name}\"? This cannot be undone.'**
+  String watchTrails_deleteConfirmWhere(String where, String name);
+
+  /// No description provided for @watchTrails_shortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Short name on the fob'**
+  String get watchTrails_shortName;
+
+  /// No description provided for @watchTrails_shortNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 10 plain letters, numbers or symbols'**
+  String get watchTrails_shortNameHelper;
+
+  /// No description provided for @watchTrails_renameFobFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed in the app, but the fob did not take the short name.'**
+  String get watchTrails_renameFobFailed;
 }
 
 class _AppLocalizationsDelegate

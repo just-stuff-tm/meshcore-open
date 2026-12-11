@@ -112,6 +112,36 @@ class WatchTrailsScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                  if (service.supported &&
+                      service.fobOnlyTrails.isNotEmpty) ...[
+                    SectionHeader(l10n.watchTrails_fobOnly),
+                    MeshCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          for (final m in service.fobOnlyTrails)
+                            ListTile(
+                              leading: Icon(
+                                m.recording
+                                    ? Icons.fiber_manual_record
+                                    : Icons.watch_outlined,
+                              ),
+                              title: Text(
+                                l10n.watchTrails_fobOnlyEntry(m.id, m.points),
+                              ),
+                              trailing: m.recording
+                                  ? null
+                                  : IconButton(
+                                      tooltip: l10n.watchTrails_deleteOnFob,
+                                      icon: const Icon(Icons.delete_outline),
+                                      onPressed: () =>
+                                          _deleteFobOnly(context, service, m),
+                                    ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                   SectionHeader(l10n.watchTrails_saved),
                   if (trails.isEmpty)
                     Padding(
@@ -141,6 +171,46 @@ class WatchTrailsScreen extends StatelessWidget {
 
   Future<void> _sync(BuildContext context) async {
     await context.read<WatchTrailService>().syncNew();
+  }
+
+  Future<void> _deleteFobOnly(
+    BuildContext context,
+    WatchTrailService service,
+    WatchTrailMeta meta,
+  ) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(
+          l10n.watchTrails_deleteConfirmWhere(
+            l10n.watchTrails_deleteOnFob,
+            '#${meta.id}',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.common_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.common_delete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await service.deleteFobOnly(meta);
+    } on Object {
+      if (context.mounted) {
+        showDismissibleSnackBar(
+          context,
+          content: Text(l10n.watchTrails_failed),
+        );
+      }
+    }
   }
 }
 
@@ -174,8 +244,18 @@ class _StatusCard extends StatelessWidget {
             title: Text(l10n.watchTrails_recording),
             subtitle: Text(l10n.watchTrails_recordingSubtitle),
             value: s.recording,
-            onChanged: (v) =>
-                _run(context, () => service.setControl(1, v ? 1 : 0)),
+            onChanged: service.busy
+                ? null
+                : (v) => _run(context, () => service.setControl(1, v ? 1 : 0)),
+          ),
+          ListTile(
+            trailing: OutlinedButton.icon(
+              icon: const Icon(Icons.add),
+              label: Text(l10n.watchTrails_startNew),
+              onPressed: service.busy
+                  ? null
+                  : () => _run(context, service.startNew),
+            ),
           ),
           const Divider(height: 1, indent: 16),
           SwitchListTile(
@@ -186,17 +266,28 @@ class _StatusCard extends StatelessWidget {
                   : l10n.watchTrails_backtrackSubtitle,
             ),
             value: s.backtrack,
-            onChanged: (v) =>
-                _run(context, () => service.setControl(2, v ? 1 : 0)),
+            onChanged: service.busy
+                ? null
+                : (v) => _run(context, () => service.setControl(2, v ? 1 : 0)),
           ),
           const Divider(height: 1, indent: 16),
           SwitchListTile(
             title: Text(l10n.watchTrails_buzz),
             subtitle: Text(l10n.watchTrails_buzzSubtitle),
             value: s.buzz,
-            onChanged: (v) =>
-                _run(context, () => service.setControl(3, v ? 1 : 0)),
+            onChanged: service.busy
+                ? null
+                : (v) => _run(context, () => service.setControl(3, v ? 1 : 0)),
           ),
+          if (service.clock12h case final clock?) ...[
+            const Divider(height: 1, indent: 16),
+            SwitchListTile(
+              title: Text(l10n.watchTrails_clock12h),
+              subtitle: Text(l10n.watchTrails_clock12hSubtitle),
+              value: clock,
+              onChanged: (v) => _run(context, () => service.setClock12h(v)),
+            ),
+          ],
           const Divider(height: 1, indent: 16),
           ListTile(
             title: Text(l10n.watchTrails_target),
@@ -212,8 +303,9 @@ class _StatusCard extends StatelessWidget {
                 ),
               ],
               selected: {s.target},
-              onSelectionChanged: (v) =>
-                  _run(context, () => service.setControl(4, v.first)),
+              onSelectionChanged: service.busy
+                  ? null
+                  : (v) => _run(context, () => service.setControl(4, v.first)),
             ),
           ),
           const Divider(height: 1, indent: 16),
@@ -247,7 +339,11 @@ class _TrailTile extends StatelessWidget {
     final onFob = service.onFob(trail) != null;
     return ListTile(
       leading: Icon(trail.fav ? Icons.star : Icons.route_outlined),
-      title: Text(watchTrailName(context, trail)),
+      title: Text(
+        trail.shortName.isNotEmpty && trail.shortName != trail.name
+            ? '${watchTrailName(context, trail)} (${trail.shortName})'
+            : watchTrailName(context, trail),
+      ),
       subtitle: Text(
         l10n.watchTrails_summary(
           watchTrailDate(context, trail.startEpoch),
@@ -268,6 +364,78 @@ class _TrailTile extends StatelessWidget {
           builder: (_) => WatchTrailDetailScreen(trailKey: trail.key),
         ),
       ),
+      onLongPress: () => confirmDeleteWatchTrail(context, service, trail),
     );
   }
+}
+
+/// Asks where to delete [trail] (app, fob or both), confirms, deletes.
+/// Returns true when the app copy is gone.
+Future<bool> confirmDeleteWatchTrail(
+  BuildContext context,
+  WatchTrailService service,
+  SavedWatchTrail trail,
+) async {
+  final l10n = context.l10n;
+  final onFob = service.onFob(trail) != null;
+  final where = await showDialog<int>(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      title: Text(watchTrailName(context, trail)),
+      children: [
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(ctx, 1),
+          child: Text(l10n.watchTrails_delete),
+        ),
+        if (onFob) ...[
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 2),
+            child: Text(l10n.watchTrails_deleteOnFob),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 3),
+            child: Text(l10n.watchTrails_deleteFromBoth),
+          ),
+        ],
+      ],
+    ),
+  );
+  if (where == null || !context.mounted) return false;
+  final label = switch (where) {
+    1 => l10n.watchTrails_delete,
+    2 => l10n.watchTrails_deleteOnFob,
+    _ => l10n.watchTrails_deleteFromBoth,
+  };
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(
+        l10n.watchTrails_deleteConfirmWhere(
+          label,
+          watchTrailName(context, trail),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l10n.common_cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l10n.common_delete),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return false;
+  try {
+    if (where >= 2) await service.deleteOnFob(trail);
+    if (where != 2) await service.deleteLocal(trail);
+  } on Object {
+    if (context.mounted) {
+      showDismissibleSnackBar(context, content: Text(l10n.watchTrails_failed));
+    }
+    return false;
+  }
+  return where != 2;
 }

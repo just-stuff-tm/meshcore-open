@@ -144,8 +144,12 @@ class WatchTrailService extends ChangeNotifier {
     return run;
   }
 
+  static String _hex(Uint8List f) =>
+      f.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ');
+
   Future<Uint8List> _query(Uint8List frame) async {
     final sub = frame[1];
+    appLogger.info('> ${_hex(frame)}', tag: 'Trails', noNotify: true);
     final completer = Completer<Uint8List>();
     final subscription = _connector.receivedFrames.listen((f) {
       if (f.length >= 2 &&
@@ -157,14 +161,24 @@ class WatchTrailService extends ChangeNotifier {
     });
     try {
       await _connector.sendFrame(frame, waitForGenericAck: true);
-      return await completer.future.timeout(const Duration(seconds: 5));
+      final reply = await completer.future.timeout(const Duration(seconds: 5));
+      appLogger.info('< ${_hex(reply)}', tag: 'Trails', noNotify: true);
+      return reply;
     } finally {
       await subscription.cancel();
     }
   }
 
-  Future<void> _command(Uint8List frame) =>
-      _connector.sendFrame(frame, waitForGenericAck: true);
+  Future<void> _command(Uint8List frame) async {
+    appLogger.info('> ${_hex(frame)}', tag: 'Trails', noNotify: true);
+    try {
+      await _connector.sendFrame(frame, waitForGenericAck: true);
+      appLogger.info('< OK', tag: 'Trails', noNotify: true);
+    } on Object catch (error) {
+      appLogger.warn('< $error', tag: 'Trails', noNotify: true);
+      rethrow;
+    }
+  }
 
   Future<void> refresh() => _serial(() async {
     final status = WatchTrailStatus.parse(
@@ -261,6 +275,19 @@ class WatchTrailService extends ChangeNotifier {
           pointCount: 0,
           distanceM: 0,
         );
+    if (trail.shortName.isEmpty) {
+      try {
+        final name = parseWatchTrailName(
+          await _serial(() => _query(buildWatchTrailNameFrame(meta.id))),
+        );
+        if (name != null && name.isNotEmpty) {
+          trail.shortName = name;
+          if (trail.name.isEmpty) trail.name = name;
+        }
+      } on Object {
+        // older firmware has no NAME subcommand
+      }
+    }
     trail
       ..endEpoch = points.isNotEmpty ? points.last.epoch : meta.endEpoch
       ..pointCount = points.length
@@ -285,10 +312,28 @@ class WatchTrailService extends ChangeNotifier {
         .firstOrNull;
   }
 
-  Future<void> rename(SavedWatchTrail trail, String name) async {
+  /// Sets the app name and the fob's short name. Returns false when the
+  /// fob did not take the short name (the app copy is still renamed).
+  Future<bool> rename(
+    SavedWatchTrail trail,
+    String name, {
+    String? shortName,
+  }) async {
     trail.name = name.trim();
+    trail.shortName = watchTrailShortName(shortName ?? trail.name);
     await _store.saveIndex(_trails ??= _store.loadIndex());
     notifyListeners();
+    final meta = onFob(trail);
+    if (meta == null) return true;
+    try {
+      await _serial(
+        () => _command(buildWatchTrailRenameFrame(meta.id, trail.shortName)),
+      );
+      return true;
+    } on Object catch (error) {
+      appLogger.warn('Trail rename on fob failed: $error', tag: 'Trails');
+      return false;
+    }
   }
 
   Future<void> deleteLocal(SavedWatchTrail trail) async {
@@ -361,6 +406,12 @@ class WatchTrailService extends ChangeNotifier {
         notifyListeners();
       }
       await _serial(() => _command(buildWatchTrailUploadEndFrame(id)));
+      final short = trail.shortName.isNotEmpty
+          ? trail.shortName
+          : watchTrailShortName(trail.name);
+      if (short.isNotEmpty) {
+        await _serial(() => _command(buildWatchTrailRenameFrame(id, short)));
+      }
     } on FirmwareCommandException catch (e) {
       return e.errCode == watchTrailErrFull
           ? WatchTrailFavResult.full
@@ -376,10 +427,74 @@ class WatchTrailService extends ChangeNotifier {
     return null;
   }
 
-  /// what: 1 recording, 2 backtrack, 3 buzz, 4 target (0 retrace / 1 start).
-  Future<void> setControl(int what, int value) async {
-    await _serial(() => _command(buildWatchTrailControlFrame(what, value)));
+  bool _busy = false;
+
+  /// True while a control command is on its way; the screen ignores taps
+  /// so a slow reply cannot turn into a second (new) trail.
+  bool get busy => _busy;
+
+  Future<void> _control(Future<void> Function() op) async {
+    if (_busy) return;
+    _busy = true;
+    notifyListeners();
+    try {
+      await op();
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
     await refresh();
+  }
+
+  /// what: 1 recording, 2 backtrack, 3 buzz, 4 target (0 retrace / 1 start).
+  Future<void> setControl(int what, int value) => _control(
+    () => _serial(() => _command(buildWatchTrailControlFrame(what, value))),
+  );
+
+  /// Stops any recording and starts a new trail.
+  Future<void> startNew() => _control(() async {
+    if (_status?.recording ?? false) {
+      await _serial(() => _command(buildWatchTrailControlFrame(1, 0)));
+    }
+    await _serial(() => _command(buildWatchTrailControlFrame(1, 1)));
+  });
+
+  /// Keeps recording into [trail] on the fob (new points are appended).
+  Future<void> continueRecording(SavedWatchTrail trail) async {
+    final meta = onFob(trail);
+    if (meta == null) throw StateError('not on the fob');
+    await _control(
+      () => _serial(() => _command(buildWatchTrailContinueFrame(meta.id))),
+    );
+  }
+
+  /// Deletes a fob trail that is not saved in the app (e.g. an empty one).
+  Future<void> deleteFobOnly(WatchTrailMeta meta) async {
+    await _serial(() => _command(buildWatchTrailDeleteFrame(meta.id)));
+    await refresh();
+  }
+
+  /// Fob trails that have no copy in the app (empty or not synced yet).
+  List<WatchTrailMeta> get fobOnlyTrails {
+    final saved = {
+      for (final t in trails)
+        if (t.radioKey == _radioKey) '${t.fobId}-${t.startEpoch}',
+    };
+    return [
+      for (final m in _fobTrails)
+        if (!saved.contains('${m.id}-${m.startEpoch}')) m,
+    ];
+  }
+
+  /// The fob's 12-hour clock setting, or null when the firmware has none.
+  bool? get clock12h {
+    final v = _connector.currentCustomVars?['clock_12h'];
+    return v == null ? null : v == '1';
+  }
+
+  Future<void> setClock12h(bool on) async {
+    await _serial(() => _connector.setCustomVar('clock_12h:${on ? 1 : 0}'));
+    notifyListeners();
   }
 
   Future<void> follow(int fobId) async {

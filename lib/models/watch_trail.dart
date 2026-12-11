@@ -275,6 +275,43 @@ Uint8List buildWatchTrailUploadDataFrame(
 Uint8List buildWatchTrailUploadEndFrame(int id) =>
     buildWatchTrailFrame(watchTrailSubUploadEnd, _u16(id));
 
+/// CONTROL 6: keep recording into trail [id] (points are appended).
+Uint8List buildWatchTrailContinueFrame(int id) =>
+    buildWatchTrailFrame(watchTrailSubControl, [6, ..._u16(id)]);
+Uint8List buildWatchTrailRenameFrame(int id, String shortName) =>
+    buildWatchTrailFrame(watchTrailSubRename, [
+      ..._u16(id),
+      ...watchTrailShortName(shortName).codeUnits,
+    ]);
+Uint8List buildWatchTrailNameFrame(int id) =>
+    buildWatchTrailFrame(watchTrailSubName, _u16(id));
+
+/// The fob's 64 px trail rows hold 10 characters of its ASCII font.
+const int watchTrailShortNameMax = 10;
+
+/// [name] cut down to what the fob can show: printable ASCII, trimmed,
+/// at most [watchTrailShortNameMax] characters.
+String watchTrailShortName(String name) {
+  final ascii = String.fromCharCodes(
+    name.runes.where((c) => c >= 0x20 && c < 0x7F),
+  ).trim();
+  return ascii.length > watchTrailShortNameMax
+      ? ascii.substring(0, watchTrailShortNameMax).trimRight()
+      : ascii;
+}
+
+/// NAME reply: `[0xD0][0x0D][id u16][len u8][name]`.
+String? parseWatchTrailName(Uint8List frame) {
+  if (frame.length < 5 ||
+      frame[0] != respCodeWatchTrail ||
+      frame[1] != watchTrailSubName) {
+    return null;
+  }
+  final n = frame[4];
+  if (frame.length < 5 + n) return null;
+  return String.fromCharCodes(frame.sublist(5, 5 + n));
+}
+
 /// Great-circle length of [points] in metres.
 double watchTrailDistanceM(List<WatchTrailPoint> points) {
   var total = 0.0;
@@ -302,6 +339,7 @@ class SavedWatchTrail {
   final String radioKey;
   final int fobId; // 0 when it is not on a fob
   String name;
+  String shortName; // shown on the fob, <= watchTrailShortNameMax ASCII chars
   final int startEpoch;
   int endEpoch;
   int pointCount;
@@ -314,6 +352,7 @@ class SavedWatchTrail {
     required this.radioKey,
     required this.fobId,
     required this.name,
+    this.shortName = '',
     required this.startEpoch,
     required this.endEpoch,
     required this.pointCount,
@@ -330,6 +369,7 @@ class SavedWatchTrail {
     'radio': radioKey,
     'fobId': fobId,
     'name': name,
+    'short': shortName,
     'start': startEpoch,
     'end': endEpoch,
     'points': pointCount,
@@ -343,6 +383,7 @@ class SavedWatchTrail {
     radioKey: (j['radio'] as String?) ?? '',
     fobId: (j['fobId'] as num?)?.toInt() ?? 0,
     name: (j['name'] as String?) ?? '',
+    shortName: (j['short'] as String?) ?? '',
     startEpoch: (j['start'] as num?)?.toInt() ?? 0,
     endEpoch: (j['end'] as num?)?.toInt() ?? 0,
     pointCount: (j['points'] as num?)?.toInt() ?? 0,

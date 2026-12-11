@@ -7755,6 +7755,11 @@ class MeshCoreConnector extends ChangeNotifier {
         break;
       default:
         debugPrint('Unknown frame code: $code');
+        appLogger.warn(
+          'Unknown frame ${frame.map((b) => b.toRadixString(16).padLeft(2, '0')).join(' ')}',
+          tag: 'Connector',
+          noNotify: true,
+        );
     }
   }
 

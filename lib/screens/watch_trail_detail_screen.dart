@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -49,33 +50,13 @@ class _WatchTrailDetailScreenState extends State<WatchTrailDetailScreen> {
   }
 
   Future<void> _rename(WatchTrailService service, SavedWatchTrail t) async {
-    final l10n = context.l10n;
-    final controller = TextEditingController(text: t.name);
-    final name = await showDialog<String>(
+    final result = await showDialog<(String, String)>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.watchTrails_rename),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          decoration: InputDecoration(labelText: l10n.watchTrails_name),
-          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.common_save),
-          ),
-        ],
-      ),
+      builder: (ctx) => _RenameTrailDialog(trail: t),
     );
-    controller.dispose();
-    if (name != null) await service.rename(t, name);
+    if (result == null) return;
+    final ok = await service.rename(t, result.$1, shortName: result.$2);
+    if (!ok && mounted) _snack(context.l10n.watchTrails_renameFobFailed);
   }
 
   Future<void> _fav(WatchTrailService service, SavedWatchTrail t) async {
@@ -153,26 +134,17 @@ class _WatchTrailDetailScreenState extends State<WatchTrailDetailScreen> {
   }
 
   Future<void> _delete(WatchTrailService service, SavedWatchTrail t) async {
-    final l10n = context.l10n;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l10n.watchTrails_deleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.common_cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.common_delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await service.deleteLocal(t);
-    if (mounted) Navigator.pop(context);
+    final gone = await confirmDeleteWatchTrail(context, service, t);
+    if (gone && mounted) Navigator.pop(context);
+  }
+
+  Future<void> _continue(WatchTrailService service, SavedWatchTrail t) async {
+    try {
+      await service.continueRecording(t);
+      if (mounted) _snack(context.l10n.watchTrails_continued);
+    } on Object {
+      if (mounted) _snack(context.l10n.watchTrails_failed);
+    }
   }
 
   @override
@@ -216,8 +188,8 @@ class _WatchTrailDetailScreenState extends State<WatchTrailDetailScreen> {
                       _send(service, t);
                     case 'follow':
                       _guard(() => service.follow(meta!.id));
-                    case 'fobdelete':
-                      _guard(() => service.deleteOnFob(t));
+                    case 'continue':
+                      _continue(service, t);
                     case 'delete':
                       _delete(service, t);
                   }
@@ -243,14 +215,16 @@ class _WatchTrailDetailScreenState extends State<WatchTrailDetailScreen> {
                       value: 'follow',
                       child: Text(l10n.watchTrails_followThis),
                     ),
-                    PopupMenuItem(
-                      value: 'fobdelete',
-                      child: Text(l10n.watchTrails_deleteOnFob),
-                    ),
+                    if (!meta.recording && !meta.uploaded)
+                      PopupMenuItem(
+                        value: 'continue',
+                        enabled: !service.busy,
+                        child: Text(l10n.watchTrails_continue),
+                      ),
                   ],
                   PopupMenuItem(
                     value: 'delete',
-                    child: Text(l10n.watchTrails_delete),
+                    child: Text(l10n.watchTrails_deleteMenu),
                   ),
                 ],
               ),
@@ -329,6 +303,83 @@ class _TrailMap extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _RenameTrailDialog extends StatefulWidget {
+  const _RenameTrailDialog({required this.trail});
+
+  final SavedWatchTrail trail;
+
+  @override
+  State<_RenameTrailDialog> createState() => _RenameTrailDialogState();
+}
+
+class _RenameTrailDialogState extends State<_RenameTrailDialog> {
+  late final TextEditingController _long = TextEditingController(
+    text: widget.trail.name,
+  );
+  late final TextEditingController _short = TextEditingController(
+    text: widget.trail.shortName.isNotEmpty
+        ? widget.trail.shortName
+        : watchTrailShortName(widget.trail.name),
+  );
+  late bool _shortEdited =
+      widget.trail.shortName.isNotEmpty &&
+      widget.trail.shortName != watchTrailShortName(widget.trail.name);
+
+  @override
+  void dispose() {
+    _long.dispose();
+    _short.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.pop(context, (
+    _long.text.trim(),
+    watchTrailShortName(_short.text),
+  ));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.watchTrails_rename),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _long,
+            autofocus: true,
+            maxLength: 60,
+            decoration: InputDecoration(labelText: l10n.watchTrails_name),
+            onChanged: (v) {
+              if (!_shortEdited) _short.text = watchTrailShortName(v);
+            },
+          ),
+          TextField(
+            controller: _short,
+            maxLength: watchTrailShortNameMax,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[ -~]')),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.watchTrails_shortName,
+              helperText: l10n.watchTrails_shortNameHelper,
+            ),
+            onChanged: (_) => _shortEdited = true,
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.common_cancel),
+        ),
+        TextButton(onPressed: _submit, child: Text(l10n.common_save)),
       ],
     );
   }

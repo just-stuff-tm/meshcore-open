@@ -129,4 +129,31 @@ void main() {
     expect(back.fav, isTrue);
     expect(back.duration, const Duration(seconds: 60));
   });
+
+  test('short names, rename/name/continue frames', () {
+    expect(watchTrailShortName('  Bald Eagle loop trail  '), 'Bald Eagle');
+    expect(watchTrailShortName('Café 🌲 walk'), 'Caf  walk');
+    expect(buildWatchTrailRenameFrame(0x0102, 'Ridge'), [
+      cmdWatchTrail,
+      watchTrailSubRename,
+      2,
+      1,
+      ...'Ridge'.codeUnits,
+    ]);
+    expect(buildWatchTrailContinueFrame(7), [cmdWatchTrail, 7, 6, 7, 0]);
+    expect(
+      replyCodeForCommand(buildWatchTrailNameFrame(1)),
+      respCodeWatchTrail,
+    );
+    expect(replyCodeForCommand(buildWatchTrailRenameFrame(1, 'x')), respCodeOk);
+    final reply = Uint8List.fromList([
+      respCodeWatchTrail,
+      watchTrailSubName,
+      1,
+      0,
+      5,
+      ...'Ridge'.codeUnits,
+    ]);
+    expect(parseWatchTrailName(reply), 'Ridge');
+  });
 }

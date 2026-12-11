@@ -164,7 +164,8 @@ void main() async {
   // Initialize app logger
   appLogger.initialize(
     appDebugLogService,
-    enabled: appSettingsService.settings.appDebugLogEnabled,
+    // Debug builds log by default so field tests capture everything.
+    enabled: appSettingsService.settings.appDebugLogEnabled || kDebugMode,
   );
 
   // Initialize notification service

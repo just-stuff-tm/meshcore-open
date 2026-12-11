@@ -48,7 +48,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "cs": [
@@ -100,7 +113,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "de": [
@@ -152,7 +178,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "es": [
@@ -204,7 +243,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "fr": [
@@ -256,7 +308,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "hu": [
@@ -308,7 +373,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "it": [
@@ -360,7 +438,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "ja": [
@@ -412,7 +503,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "ko": [
@@ -464,7 +568,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "nl": [
@@ -516,7 +633,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "pl": [
@@ -568,7 +698,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "pt": [
@@ -620,7 +763,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "pt_PT": [
@@ -672,7 +828,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "ru": [
@@ -724,7 +893,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "sk": [
@@ -776,7 +958,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "sl": [
@@ -828,7 +1023,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "sv": [
@@ -880,7 +1088,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "uk": [
@@ -932,7 +1153,20 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ],
 
   "zh": [
@@ -984,6 +1218,19 @@
     "watchTrails_showOnMap",
     "watchTrails_mapLegend",
     "watchTrails_mapLegendFav",
-    "watchTrails_mapLegendTarget"
+    "watchTrails_mapLegendTarget",
+    "watchTrails_startNew",
+    "watchTrails_continue",
+    "watchTrails_continued",
+    "watchTrails_clock12h",
+    "watchTrails_clock12hSubtitle",
+    "watchTrails_fobOnly",
+    "watchTrails_fobOnlyEntry",
+    "watchTrails_deleteMenu",
+    "watchTrails_deleteFromBoth",
+    "watchTrails_deleteConfirmWhere",
+    "watchTrails_shortName",
+    "watchTrails_shortNameHelper",
+    "watchTrails_renameFobFailed"
   ]
 }
