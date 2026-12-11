@@ -269,6 +269,22 @@ const int respCodeContactMsgRecvV3 = 16;
 const int respCodeChannelMsgRecvV3 = 17;
 const int respCodeChannelInfo = 18;
 const int respCodeCustomVars = 21;
+
+// Watch trails (T-Impulse Plus watch firmware): one command and reply code,
+// byte 1 is the sub-command. See documentation/watch-trails.md.
+const int cmdWatchTrail = 0xD0;
+const int respCodeWatchTrail = 0xD0;
+const int watchTrailSubStatus = 0x01;
+const int watchTrailSubList = 0x02;
+const int watchTrailSubRead = 0x03;
+const int watchTrailSubDelete = 0x04;
+const int watchTrailSubSynced = 0x05;
+const int watchTrailSubFav = 0x06;
+const int watchTrailSubControl = 0x07;
+const int watchTrailSubUploadBegin = 0x08;
+const int watchTrailSubUploadData = 0x09;
+const int watchTrailSubUploadEnd = 0x0A;
+const int watchTrailSubDeleteAll = 0x0B;
 const int respCodeAutoAddConfig = 25;
 const int respCodeAllowedRepeatFreq = 26;
 const int respCodeStats = 24;
@@ -949,10 +965,18 @@ Uint8List buildSendCliCommandFrame(
 Uint8List buildRunCliCommandFrame(String command) {
   final commandBytes = Uint8List.fromList(utf8.encode(command));
   if (commandBytes.length < 2) {
-    throw ArgumentError.value(command, 'command', 'must be at least 2 UTF-8 bytes');
+    throw ArgumentError.value(
+      command,
+      'command',
+      'must be at least 2 UTF-8 bytes',
+    );
   }
   if (commandBytes.length > maxFrameSize - 1) {
-    throw ArgumentError.value(command, 'command', 'is too long for a MeshCore frame');
+    throw ArgumentError.value(
+      command,
+      'command',
+      'is too long for a MeshCore frame',
+    );
   }
   final writer = BufferWriter();
   writer.writeByte(cmdRunCliCommand);

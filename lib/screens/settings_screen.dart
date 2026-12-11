@@ -29,6 +29,8 @@ import 'region_management_screen.dart';
 import 'backup_create_screen.dart';
 import 'backup_restore_screen.dart';
 import 'export_screen.dart';
+import 'watch_trails_screen.dart';
+import '../services/watch_trail_service.dart';
 import '../utils/radio_actions.dart';
 import '../utils/radio_guard.dart';
 
@@ -314,6 +316,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final l10n = context.l10n;
     final connected = connector.isConnected;
     final offline = l10n.settings_requiresConnection;
+    final trails = context.watch<WatchTrailService?>();
     return Column(
       children: [
         MeshNavTile(
@@ -342,6 +345,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ? () => _push(context, const PrivacySettingsScreen())
               : null,
         ),
+        if (trails != null &&
+            (trails.supported || trails.trails.isNotEmpty)) ...[
+          const Divider(height: 1, indent: 16),
+          MeshNavTile(
+            icon: Icons.route_outlined,
+            title: l10n.watchTrails_title,
+            subtitle: l10n.watchTrails_settingsSubtitle,
+            onTap: () => _push(context, const WatchTrailsScreen()),
+          ),
+        ],
       ],
     );
   }

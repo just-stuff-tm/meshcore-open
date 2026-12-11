@@ -16363,6 +16363,263 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run commands on this companion radio'**
   String get settings_companionCliSubtitle;
+
+  /// No description provided for @watchTrails_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Trails'**
+  String get watchTrails_title;
+
+  /// No description provided for @watchTrails_settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breadcrumb trails, backtrack and favourites on your watch'**
+  String get watchTrails_settingsSubtitle;
+
+  /// No description provided for @watchTrails_status.
+  ///
+  /// In en, this message translates to:
+  /// **'On the fob'**
+  String get watchTrails_status;
+
+  /// No description provided for @watchTrails_recording.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a trail'**
+  String get watchTrails_recording;
+
+  /// No description provided for @watchTrails_recordingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves a point every 30 s or 50 yd (46 m) while the GPS has a fix'**
+  String get watchTrails_recordingSubtitle;
+
+  /// No description provided for @watchTrails_backtrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack'**
+  String get watchTrails_backtrack;
+
+  /// No description provided for @watchTrails_backtrackSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The fob points the way back along the followed trail'**
+  String get watchTrails_backtrackSubtitle;
+
+  /// No description provided for @watchTrails_buzz.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn buzz'**
+  String get watchTrails_buzz;
+
+  /// No description provided for @watchTrails_buzzSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2 buzzes: turn left. 1 buzz: turn right. 3 buzzes: back at the start'**
+  String get watchTrails_buzzSubtitle;
+
+  /// No description provided for @watchTrails_target.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack to'**
+  String get watchTrails_target;
+
+  /// No description provided for @watchTrails_targetRetrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrace'**
+  String get watchTrails_targetRetrace;
+
+  /// No description provided for @watchTrails_targetStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get watchTrails_targetStart;
+
+  /// No description provided for @watchTrails_following.
+  ///
+  /// In en, this message translates to:
+  /// **'Following trail #{id}'**
+  String watchTrails_following(int id);
+
+  /// No description provided for @watchTrails_storage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {budget} points, {trails} trails, {pins} of {maxPins} favourites'**
+  String watchTrails_storage(
+    int used,
+    int budget,
+    int trails,
+    int pins,
+    int maxPins,
+  );
+
+  /// No description provided for @watchTrails_syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get watchTrails_syncNow;
+
+  /// No description provided for @watchTrails_syncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing trails'**
+  String get watchTrails_syncing;
+
+  /// No description provided for @watchTrails_syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail sync stopped: {error}'**
+  String watchTrails_syncFailed(String error);
+
+  /// No description provided for @watchTrails_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved trails'**
+  String get watchTrails_saved;
+
+  /// No description provided for @watchTrails_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No trails yet. Start a trail on the fob or with Record a trail.'**
+  String get watchTrails_empty;
+
+  /// No description provided for @watchTrails_untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail {date}'**
+  String watchTrails_untitled(String date);
+
+  /// No description provided for @watchTrails_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {duration} · {distance} · {count} points'**
+  String watchTrails_summary(
+    String date,
+    String duration,
+    String distance,
+    int count,
+  );
+
+  /// No description provided for @watchTrails_onFob.
+  ///
+  /// In en, this message translates to:
+  /// **'On fob'**
+  String get watchTrails_onFob;
+
+  /// No description provided for @watchTrails_fav.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get watchTrails_fav;
+
+  /// No description provided for @watchTrails_favFull.
+  ///
+  /// In en, this message translates to:
+  /// **'The fob already has 4 favourite trails. Unpin one first.'**
+  String get watchTrails_favFull;
+
+  /// No description provided for @watchTrails_favLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a favourite in the app. This trail is no longer on the fob.'**
+  String get watchTrails_favLocalOnly;
+
+  /// No description provided for @watchTrails_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The fob did not accept the command.'**
+  String get watchTrails_failed;
+
+  /// No description provided for @watchTrails_rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get watchTrails_rename;
+
+  /// No description provided for @watchTrails_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get watchTrails_name;
+
+  /// No description provided for @watchTrails_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from app'**
+  String get watchTrails_delete;
+
+  /// No description provided for @watchTrails_deleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this trail from the app? This cannot be undone.'**
+  String get watchTrails_deleteConfirm;
+
+  /// No description provided for @watchTrails_deleteOnFob.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from fob'**
+  String get watchTrails_deleteOnFob;
+
+  /// No description provided for @watchTrails_exportGpx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GPX'**
+  String get watchTrails_exportGpx;
+
+  /// No description provided for @watchTrails_sendToFob.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to fob'**
+  String get watchTrails_sendToFob;
+
+  /// No description provided for @watchTrails_sendForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the route forward'**
+  String get watchTrails_sendForward;
+
+  /// No description provided for @watchTrails_sendForwardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack leads from the first point to the last'**
+  String get watchTrails_sendForwardSubtitle;
+
+  /// No description provided for @watchTrails_sendReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return along the route'**
+  String get watchTrails_sendReturn;
+
+  /// No description provided for @watchTrails_sendReturnSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack leads back to the first point'**
+  String get watchTrails_sendReturnSubtitle;
+
+  /// No description provided for @watchTrails_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to the fob as a favourite.'**
+  String get watchTrails_sent;
+
+  /// No description provided for @watchTrails_followThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Backtrack this trail'**
+  String get watchTrails_followThis;
+
+  /// No description provided for @watchTrails_trackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private tracker'**
+  String get watchTrails_trackerTitle;
+
+  /// No description provided for @watchTrails_trackerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share your position with your own devices on a private channel'**
+  String get watchTrails_trackerSubtitle;
 }
 
 class _AppLocalizationsDelegate

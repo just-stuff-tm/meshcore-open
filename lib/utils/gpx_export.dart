@@ -6,6 +6,7 @@ import 'package:meshcore_open/connector/meshcore_connector.dart';
 import 'package:meshcore_open/connector/meshcore_protocol.dart';
 import 'package:file_selector/file_selector.dart';
 
+import '../models/watch_trail.dart';
 import 'file_save.dart';
 
 class ContactExport {
@@ -191,4 +192,55 @@ class GpxExport {
     }
     return gpxExportFailed;
   }
+}
+
+/// The GPX document for one watch trail (a single track segment).
+String buildWatchTrailGpx(String name, List<WatchTrailPoint> points) {
+  final gpx = Gpx()
+    ..version = '1.1'
+    ..creator = 'meshcore-open exporter'
+    ..metadata = Metadata(name: name, time: DateTime.now().toUtc())
+    ..trks = [
+      Trk(
+        name: name,
+        trksegs: [
+          Trkseg(
+            trkpts: [
+              for (final p in points)
+                Wpt(
+                  lat: p.latitude,
+                  lon: p.longitude,
+                  ele: p.altitudeM.toDouble(),
+                  time: p.time,
+                ),
+            ],
+          ),
+        ],
+      ),
+    ];
+  return GpxWriter().asXml(gpx).toXmlString(pretty: true);
+}
+
+/// Saves a watch trail as GPX the same way as the contact export.
+Future<int> exportWatchTrailGpx(
+  String name,
+  List<WatchTrailPoint> points, {
+  Rect? sharePositionOrigin,
+}) async {
+  if (points.isEmpty) return gpxExportNoContacts;
+  try {
+    final safe = name.replaceAll(RegExp(r'[^A-Za-z0-9_-]+'), '_');
+    final saved = await saveTextFile(
+      buildWatchTrailGpx(name, points),
+      fileName: '$safe.gpx',
+      mimeType: 'application/gpx+xml',
+      typeGroup: const XTypeGroup(label: 'GPX', extensions: ['gpx']),
+      subject: name,
+      sharePositionOrigin: sharePositionOrigin,
+    );
+    return saved == null ? gpxExportCancelled : gpxExportSuccess;
+  } catch (e, stack) {
+    debugPrint('Trail export failed: $e\n$stack');
+  }
+  return gpxExportFailed;
 }

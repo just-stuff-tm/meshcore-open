@@ -20,6 +20,7 @@ import 'games/chess/chess_service.dart';
 import 'helpers/message_url_image_helper.dart';
 import 'models/image_codec_support.dart';
 import 'screens/connect_screen.dart';
+import 'services/watch_trail_service.dart';
 import 'services/image_chunk_transport.dart';
 import 'services/image_codec_service.dart';
 import 'services/image_codec_settings_store.dart';
@@ -582,6 +583,10 @@ class _MeshCoreAppState extends State<MeshCoreApp> with WidgetsBindingObserver {
         ChangeNotifierProvider.value(value: widget.chessService),
         ChangeNotifierProvider.value(value: widget.chatBackgroundService),
         ChangeNotifierProvider.value(value: widget.messageFilterService),
+        ChangeNotifierProvider(
+          create: (_) => WatchTrailService(connector),
+          lazy: false,
+        ),
       ],
       child: Consumer<AppSettingsService>(
         builder: (context, settingsService, child) {

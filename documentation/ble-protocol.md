@@ -135,6 +135,7 @@ The web build uses the same lifecycle through `flutter_blue_plus_web`, with thes
 | 63 | CMD_SET_DEFAULT_FLOOD_SCOPE | Store the radio's default flood scope: `[63][name 31, NUL padded][key 16]`, or `[63]` to clear (firmware code 11+) |
 | 64 | CMD_GET_DEFAULT_FLOOD_SCOPE | Read the radio's default flood scope (firmware code 11+) |
 | 66 | CMD_RUN_CLI_COMMAND | Run a local CLI command: `[66][UTF-8 command bytes]` (firmware code 14+) |
+| 0xD0 | CMD_WATCH_TRAIL | GPS watch trails and backtrack: `[0xD0][sub][...]`, only on firmware that reports the `trail` custom variable. See [Watch Trails](watch-trails.md) |
 
 ## Response / Push Codes (Device → App)
 
@@ -162,6 +163,7 @@ The web build uses the same lifecycle through `flutter_blue_plus_web`, with thes
 | 25 | RESP_CODE_AUTO_ADD_CONFIG | Auto-add flags |
 | 27 | RESP_CODE_CHANNEL_DATA_RECV | Received GRP_DATA image chunk |
 | 28 | RESP_CODE_DEFAULT_FLOOD_SCOPE | `[28][name 31][key 16]`, or `[28]` alone when no default is set |
+| 0xD0 | RESP_CODE_WATCH_TRAIL | `[0xD0][sub][...]` reply to the trail status, list, read and upload-begin subcommands |
 | 29 | RESP_CODE_CLI_REPLY | Local CLI output as UTF-8 bytes after the response code (optionally NUL-terminated) |
 | 0x80 | PUSH_CODE_ADVERT | Known contact re-seen |
 | 0x81 | PUSH_CODE_PATH_UPDATED | Better path found; carries the 32-byte public key of the updated contact |

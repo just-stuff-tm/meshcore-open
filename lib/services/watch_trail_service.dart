@@ -1,0 +1,342 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../connector/meshcore_connector.dart';
+import '../connector/meshcore_protocol.dart';
+import '../connector/pending_command_replies.dart';
+import '../models/watch_trail.dart';
+import '../storage/watch_trail_store.dart';
+import '../utils/app_logger.dart';
+
+/// Phase 2b private tracker (periodic position to a private channel or to
+/// your own companion). Design only: off, and nothing in the app transmits.
+const bool kWatchTrackerEnabled = false;
+
+enum WatchTrailFavResult { ok, full, notOnFob, failed }
+
+/// Breadcrumb trails of the T-Impulse Plus watch firmware: status and
+/// controls, auto-sync of new trails into the app, favourites and upload.
+/// Only active when the connected radio reports the `trail` custom var.
+class WatchTrailService extends ChangeNotifier {
+  WatchTrailService(this._connector, {WatchTrailStore? store})
+    : _store = store ?? WatchTrailStore() {
+    _connector.addListener(_onConnectorChanged);
+  }
+
+  final MeshCoreConnector _connector;
+  final WatchTrailStore _store;
+  Future<void> _chain = Future<void>.value();
+
+  List<SavedWatchTrail>? _trails;
+  WatchTrailStatus? _status;
+  List<WatchTrailMeta> _fobTrails = const [];
+  bool _probed = false;
+  bool _supported = false;
+  bool _syncing = false;
+  int _syncDone = 0;
+  int _syncTotal = 0;
+  String? _lastError;
+
+  bool get supported => _supported && _connector.isConnected;
+  WatchTrailStatus? get status => _status;
+  List<WatchTrailMeta> get fobTrails => _fobTrails;
+  bool get syncing => _syncing;
+  double? get syncProgress =>
+      _syncing && _syncTotal > 0 ? _syncDone / _syncTotal : null;
+  String? get lastError => _lastError;
+
+  List<SavedWatchTrail> get trails {
+    final list = _trails ??= _store.loadIndex();
+    return List.unmodifiable(
+      list.toList()..sort((a, b) => b.startEpoch.compareTo(a.startEpoch)),
+    );
+  }
+
+  String get _radioKey {
+    final hex = _connector.selfPublicKeyHex;
+    return hex.length > 10 ? hex.substring(0, 10) : hex;
+  }
+
+  void _onConnectorChanged() {
+    if (!_connector.isConnected) {
+      if (_probed || _supported) {
+        _probed = false;
+        _supported = false;
+        _status = null;
+        _fobTrails = const [];
+        notifyListeners();
+      }
+      return;
+    }
+    final vars = _connector.currentCustomVars;
+    if (_probed || vars == null) return;
+    _probed = true;
+    if (!vars.containsKey('trail')) return;
+    unawaited(_probe());
+  }
+
+  Future<void> _probe() async {
+    try {
+      await refresh();
+      _supported = _status != null;
+      notifyListeners();
+      if (_supported) await syncNew();
+    } on Object catch (error) {
+      appLogger.warn('Watch trails not available: $error', tag: 'Trails');
+    }
+  }
+
+  Future<T> _serial<T>(Future<T> Function() op) {
+    final run = _chain.then((_) => op());
+    _chain = run.then((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<Uint8List> _query(Uint8List frame) async {
+    final sub = frame[1];
+    final completer = Completer<Uint8List>();
+    final subscription = _connector.receivedFrames.listen((f) {
+      if (f.length >= 2 &&
+          f[0] == respCodeWatchTrail &&
+          f[1] == sub &&
+          !completer.isCompleted) {
+        completer.complete(f);
+      }
+    });
+    try {
+      await _connector.sendFrame(frame, waitForGenericAck: true);
+      return await completer.future.timeout(const Duration(seconds: 5));
+    } finally {
+      await subscription.cancel();
+    }
+  }
+
+  Future<void> _command(Uint8List frame) =>
+      _connector.sendFrame(frame, waitForGenericAck: true);
+
+  Future<void> refresh() => _serial(() async {
+    final status = WatchTrailStatus.parse(
+      await _query(buildWatchTrailStatusFrame()),
+    );
+    final list = <WatchTrailMeta>[];
+    var start = 0;
+    while (true) {
+      final page = WatchTrailListPage.parse(
+        await _query(buildWatchTrailListFrame(start)),
+      );
+      if (page == null || page.entries.isEmpty) break;
+      list.addAll(page.entries);
+      start += page.entries.length;
+      if (start >= page.total) break;
+    }
+    _status = status;
+    _fobTrails = list;
+    notifyListeners();
+  });
+
+  /// Pulls every trail the fob has not marked synced, saves it, marks it.
+  Future<int> syncNew() async {
+    if (_syncing) return 0;
+    await refresh();
+    final pending = _fobTrails.where((m) => !m.synced && m.points > 0).toList();
+    if (pending.isEmpty) return 0;
+    _syncing = true;
+    _syncTotal = pending.fold(0, (sum, m) => sum + m.points);
+    _syncDone = 0;
+    _lastError = null;
+    notifyListeners();
+    var pulled = 0;
+    try {
+      for (final meta in pending) {
+        final points = await _pull(meta);
+        await _saveFromFob(meta, points);
+        if (!meta.recording) {
+          await _serial(
+            () => _command(buildWatchTrailSyncedFrame(meta.id, true)),
+          );
+        }
+        pulled++;
+      }
+    } on Object catch (error) {
+      _lastError = error.toString();
+      appLogger.warn('Trail sync failed: $error', tag: 'Trails');
+    } finally {
+      _syncing = false;
+      notifyListeners();
+    }
+    await refresh();
+    return pulled;
+  }
+
+  Future<List<WatchTrailPoint>> _pull(WatchTrailMeta meta) async {
+    final points = <WatchTrailPoint>[];
+    var offset = 0;
+    var total = meta.points;
+    while (offset < total) {
+      final chunk = await _serial(
+        () async => WatchTrailChunk.parse(
+          await _query(
+            buildWatchTrailReadFrame(meta.id, offset, watchTrailPointsPerFrame),
+          ),
+        ),
+      );
+      if (chunk == null || chunk.points.isEmpty) break;
+      points.addAll(chunk.points);
+      offset += chunk.points.length;
+      total = chunk.total;
+      _syncDone += chunk.points.length;
+      notifyListeners();
+    }
+    return points;
+  }
+
+  Future<void> _saveFromFob(
+    WatchTrailMeta meta,
+    List<WatchTrailPoint> points,
+  ) async {
+    final list = _trails ??= _store.loadIndex();
+    final key = '$_radioKey-${meta.id}-${meta.startEpoch}';
+    final existing = list.where((t) => t.key == key).firstOrNull;
+    final trail =
+        existing ??
+        SavedWatchTrail(
+          key: key,
+          radioKey: _radioKey,
+          fobId: meta.id,
+          name: '',
+          startEpoch: meta.startEpoch,
+          endEpoch: meta.endEpoch,
+          pointCount: 0,
+          distanceM: 0,
+        );
+    trail
+      ..endEpoch = points.isNotEmpty ? points.last.epoch : meta.endEpoch
+      ..pointCount = points.length
+      ..distanceM = watchTrailDistanceM(points)
+      ..fav = meta.pinned || (existing?.fav ?? false);
+    await _store.savePoints(key, points);
+    if (existing == null) list.add(trail);
+    await _store.saveIndex(list);
+  }
+
+  Future<List<WatchTrailPoint>> loadPoints(SavedWatchTrail trail) =>
+      _store.loadPoints(trail.key);
+
+  /// The fob's copy of [trail], if the connected fob still has it.
+  WatchTrailMeta? onFob(SavedWatchTrail trail) {
+    if (!supported || trail.fobId == 0 || trail.radioKey != _radioKey) {
+      return null;
+    }
+    return _fobTrails
+        .where((m) => m.id == trail.fobId && m.startEpoch == trail.startEpoch)
+        .firstOrNull;
+  }
+
+  Future<void> rename(SavedWatchTrail trail, String name) async {
+    trail.name = name.trim();
+    await _store.saveIndex(_trails ??= _store.loadIndex());
+    notifyListeners();
+  }
+
+  Future<void> deleteLocal(SavedWatchTrail trail) async {
+    final list = _trails ??= _store.loadIndex();
+    list.removeWhere((t) => t.key == trail.key);
+    await _store.deletePoints(trail.key);
+    await _store.saveIndex(list);
+    notifyListeners();
+  }
+
+  Future<void> deleteOnFob(SavedWatchTrail trail) async {
+    final meta = onFob(trail);
+    if (meta == null) return;
+    await _serial(() => _command(buildWatchTrailDeleteFrame(meta.id)));
+    await refresh();
+  }
+
+  Future<WatchTrailFavResult> setFav(SavedWatchTrail trail, bool fav) async {
+    final meta = onFob(trail);
+    if (meta != null) {
+      try {
+        await _serial(() => _command(buildWatchTrailFavFrame(meta.id, fav)));
+      } on FirmwareCommandException catch (e) {
+        return e.errCode == watchTrailErrFull
+            ? WatchTrailFavResult.full
+            : WatchTrailFavResult.failed;
+      } on Object {
+        return WatchTrailFavResult.failed;
+      }
+    }
+    trail.fav = fav;
+    await _store.saveIndex(_trails ??= _store.loadIndex());
+    if (meta != null) await refresh();
+    notifyListeners();
+    return meta != null ? WatchTrailFavResult.ok : WatchTrailFavResult.notOnFob;
+  }
+
+  /// Uploads [trail] as a favourite. The fob backtracks from the last point
+  /// to the first, so [followForward] reverses it to lead along the route
+  /// in its recorded direction; otherwise it leads back to the start.
+  /// Returns null when done, or a [WatchTrailFavResult] on failure.
+  Future<WatchTrailFavResult?> upload(
+    SavedWatchTrail trail, {
+    required bool followForward,
+  }) async {
+    var points = await _store.loadPoints(trail.key);
+    if (points.isEmpty) return WatchTrailFavResult.failed;
+    if (followForward) points = points.reversed.toList();
+    try {
+      final begin = await _serial(
+        () => _query(
+          buildWatchTrailUploadBeginFrame(points.length, points.first.epoch),
+        ),
+      );
+      if (begin.length < 4) return WatchTrailFavResult.failed;
+      final id = ByteData.sublistView(begin).getUint16(2, Endian.little);
+      _syncing = true;
+      _syncTotal = points.length;
+      _syncDone = 0;
+      notifyListeners();
+      for (var i = 0; i < points.length; i += watchTrailPointsPerFrame) {
+        final end = (i + watchTrailPointsPerFrame).clamp(0, points.length);
+        await _serial(
+          () => _command(
+            buildWatchTrailUploadDataFrame(id, i, points.sublist(i, end)),
+          ),
+        );
+        _syncDone = end;
+        notifyListeners();
+      }
+      await _serial(() => _command(buildWatchTrailUploadEndFrame(id)));
+    } on FirmwareCommandException catch (e) {
+      return e.errCode == watchTrailErrFull
+          ? WatchTrailFavResult.full
+          : WatchTrailFavResult.failed;
+    } on Object catch (error) {
+      appLogger.warn('Trail upload failed: $error', tag: 'Trails');
+      return WatchTrailFavResult.failed;
+    } finally {
+      _syncing = false;
+      notifyListeners();
+    }
+    await refresh();
+    return null;
+  }
+
+  /// what: 1 recording, 2 backtrack, 3 buzz, 4 target (0 retrace / 1 start).
+  Future<void> setControl(int what, int value) async {
+    await _serial(() => _command(buildWatchTrailControlFrame(what, value)));
+    await refresh();
+  }
+
+  Future<void> follow(int fobId) async {
+    await _serial(() => _command(buildWatchTrailSelectFrame(fobId)));
+    await refresh();
+  }
+
+  @override
+  void dispose() {
+    _connector.removeListener(_onConnectorChanged);
+    super.dispose();
+  }
+}

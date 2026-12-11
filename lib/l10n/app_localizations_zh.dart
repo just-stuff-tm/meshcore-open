@@ -9273,4 +9273,173 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chess_moveConfirmPlay => '走棋';
+
+  @override
+  String get companionCli_title => 'Companion CLI';
+
+  @override
+  String get companionCli_noReply => 'No reply received.';
+
+  @override
+  String get companionCli_requiresFirmware =>
+      'Requires firmware v1.18+ (ver code 14+)';
+
+  @override
+  String get settings_companionCliSubtitle =>
+      'Run commands on this companion radio';
+
+  @override
+  String get watchTrails_title => 'Trails';
+
+  @override
+  String get watchTrails_settingsSubtitle =>
+      'Breadcrumb trails, backtrack and favourites on your watch';
+
+  @override
+  String get watchTrails_status => 'On the fob';
+
+  @override
+  String get watchTrails_recording => 'Record a trail';
+
+  @override
+  String get watchTrails_recordingSubtitle =>
+      'Saves a point every 30 s or 50 yd (46 m) while the GPS has a fix';
+
+  @override
+  String get watchTrails_backtrack => 'Backtrack';
+
+  @override
+  String get watchTrails_backtrackSubtitle =>
+      'The fob points the way back along the followed trail';
+
+  @override
+  String get watchTrails_buzz => 'Turn buzz';
+
+  @override
+  String get watchTrails_buzzSubtitle =>
+      '2 buzzes: turn left. 1 buzz: turn right. 3 buzzes: back at the start';
+
+  @override
+  String get watchTrails_target => 'Backtrack to';
+
+  @override
+  String get watchTrails_targetRetrace => 'Retrace';
+
+  @override
+  String get watchTrails_targetStart => 'Start';
+
+  @override
+  String watchTrails_following(int id) {
+    return 'Following trail #$id';
+  }
+
+  @override
+  String watchTrails_storage(
+    int used,
+    int budget,
+    int trails,
+    int pins,
+    int maxPins,
+  ) {
+    return '$used of $budget points, $trails trails, $pins of $maxPins favourites';
+  }
+
+  @override
+  String get watchTrails_syncNow => 'Sync now';
+
+  @override
+  String get watchTrails_syncing => 'Syncing trails';
+
+  @override
+  String watchTrails_syncFailed(String error) {
+    return 'Trail sync stopped: $error';
+  }
+
+  @override
+  String get watchTrails_saved => 'Saved trails';
+
+  @override
+  String get watchTrails_empty =>
+      'No trails yet. Start a trail on the fob or with Record a trail.';
+
+  @override
+  String watchTrails_untitled(String date) {
+    return 'Trail $date';
+  }
+
+  @override
+  String watchTrails_summary(
+    String date,
+    String duration,
+    String distance,
+    int count,
+  ) {
+    return '$date · $duration · $distance · $count points';
+  }
+
+  @override
+  String get watchTrails_onFob => 'On fob';
+
+  @override
+  String get watchTrails_fav => 'Favourite';
+
+  @override
+  String get watchTrails_favFull =>
+      'The fob already has 4 favourite trails. Unpin one first.';
+
+  @override
+  String get watchTrails_favLocalOnly =>
+      'Saved as a favourite in the app. This trail is no longer on the fob.';
+
+  @override
+  String get watchTrails_failed => 'The fob did not accept the command.';
+
+  @override
+  String get watchTrails_rename => 'Rename';
+
+  @override
+  String get watchTrails_name => 'Name';
+
+  @override
+  String get watchTrails_delete => 'Delete from app';
+
+  @override
+  String get watchTrails_deleteConfirm =>
+      'Delete this trail from the app? This cannot be undone.';
+
+  @override
+  String get watchTrails_deleteOnFob => 'Delete from fob';
+
+  @override
+  String get watchTrails_exportGpx => 'Export GPX';
+
+  @override
+  String get watchTrails_sendToFob => 'Send to fob';
+
+  @override
+  String get watchTrails_sendForward => 'Follow the route forward';
+
+  @override
+  String get watchTrails_sendForwardSubtitle =>
+      'Backtrack leads from the first point to the last';
+
+  @override
+  String get watchTrails_sendReturn => 'Return along the route';
+
+  @override
+  String get watchTrails_sendReturnSubtitle =>
+      'Backtrack leads back to the first point';
+
+  @override
+  String get watchTrails_sent => 'Sent to the fob as a favourite.';
+
+  @override
+  String get watchTrails_followThis => 'Backtrack this trail';
+
+  @override
+  String get watchTrails_trackerTitle => 'Private tracker';
+
+  @override
+  String get watchTrails_trackerSubtitle =>
+      'Share your position with your own devices on a private channel';
 }

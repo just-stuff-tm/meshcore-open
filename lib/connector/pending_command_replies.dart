@@ -112,6 +112,16 @@ int? replyCodeForCommand(Uint8List data) {
       return respCodeAllowedRepeatFreq;
     case cmdGetDefaultFloodScope:
       return respCodeDefaultFloodScope;
+    case cmdWatchTrail:
+      // STATUS, LIST, READ and UPLOAD_BEGIN reply with data; the rest with OK.
+      if (data.length < 2) return null;
+      const dataReplies = {
+        watchTrailSubStatus,
+        watchTrailSubList,
+        watchTrailSubRead,
+        watchTrailSubUploadBegin,
+      };
+      return dataReplies.contains(data[1]) ? respCodeWatchTrail : respCodeOk;
   }
   return null;
 }
